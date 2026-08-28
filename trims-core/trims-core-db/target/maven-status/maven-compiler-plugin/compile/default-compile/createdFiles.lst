@@ -1,0 +1,3 @@
+com\barbershop\trims\core\db\sql\persistence\TrimsDBUser.class
+com\barbershop\trims\core\db\sql\persistence\TrimsDBCustomer.class
+com\barbershop\trims\core\db\sql\persistence\TrimsDBBarber.class
