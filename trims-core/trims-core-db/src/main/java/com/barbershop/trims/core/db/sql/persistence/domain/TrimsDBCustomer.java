@@ -1,4 +1,4 @@
-package com.barbershop.trims.core.db.sql.persistence;
+package com.barbershop.trims.core.db.sql.persistence.domain;
 
 import jakarta.persistence.DiscriminatorValue;
 import jakarta.persistence.Entity;
