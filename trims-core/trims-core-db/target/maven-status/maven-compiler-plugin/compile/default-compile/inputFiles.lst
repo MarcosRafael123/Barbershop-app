@@ -1,3 +1,3 @@
-C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\TrimsDBBarber.java
-C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\TrimsDBCustomer.java
-C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\TrimsDBUser.java
+C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBBarber.java
+C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBCustomer.java
+C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBUser.java
