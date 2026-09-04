@@ -1,3 +1,5 @@
+com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBCustomer.class
+com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBServiceType.class
 com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBBarber.class
 com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBUser.class
-com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBCustomer.class
+com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBService.class

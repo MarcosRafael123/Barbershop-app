@@ -13,6 +13,6 @@ import lombok.Setter;
 @Setter
 /* @NoArgsConstructor
 @AllArgsConstructor */
-public class TrimsDBBarber {
+public class TrimsDBBarber extends TrimsDBUser {
     
 }
