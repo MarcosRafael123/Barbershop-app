@@ -1,5 +1,6 @@
-C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBBarber.java
-C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBCustomer.java
+C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBAppointment.java
 C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBService.java
-C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBServiceType.java
 C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBUser.java
+C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\repository\TrimsRepositoryAppointment.java
+C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\repository\TrimsRepositoryService.java
+C:\Users\maires\Trims\trims-core\trims-core-db\src\main\java\com\barbershop\trims\core\db\sql\persistence\repository\TrimsRepositoryUser.java

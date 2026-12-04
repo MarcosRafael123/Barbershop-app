@@ -1,1 +1,10 @@
+com\barbershop\trims\app\rest\service\TrimsServiceUser.class
+com\barbershop\trims\app\rest\mapper\TrimsEntityMapperAppointment.class
+com\barbershop\trims\app\rest\service\TrimsServiceAppointment.class
+com\barbershop\trims\app\rest\mapper\TrimsEntityMapperUser.class
+com\barbershop\trims\app\rest\service\TrimsServiceService.class
+com\barbershop\trims\app\rest\controller\TrimsControllerService.class
+com\barbershop\trims\app\rest\controller\TrimsControllerAppointment.class
 com\barbershop\trims\app\rest\TrimsApp.class
+com\barbershop\trims\app\rest\controller\TrimsControllerUser.class
+com\barbershop\trims\app\rest\mapper\TrimsEntityMapperService.class
