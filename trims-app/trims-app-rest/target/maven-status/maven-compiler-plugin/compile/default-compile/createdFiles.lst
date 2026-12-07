@@ -1,4 +1,5 @@
 com\barbershop\trims\app\rest\service\TrimsServiceUser.class
+com\barbershop\trims\app\rest\utils\NumberUtils.class
 com\barbershop\trims\app\rest\mapper\TrimsEntityMapperAppointment.class
 com\barbershop\trims\app\rest\service\TrimsServiceAppointment.class
 com\barbershop\trims\app\rest\mapper\TrimsEntityMapperUser.class
