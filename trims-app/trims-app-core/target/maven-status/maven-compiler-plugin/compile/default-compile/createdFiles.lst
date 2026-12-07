@@ -1,0 +1,7 @@
+com\barbershop\trims\app\core\dto\TrimsDTOAppointment.class
+com\barbershop\trims\app\core\service\TrimsServiceAppointmentI.class
+com\barbershop\trims\app\core\dto\TrimsDTOUser.class
+com\barbershop\trims\app\core\mapper\TrimsEntityMapperI.class
+com\barbershop\trims\app\core\dto\TrimsDTOService.class
+com\barbershop\trims\app\core\service\TrimsServiceUserI.class
+com\barbershop\trims\app\core\service\TrimsServiceServiceI.class

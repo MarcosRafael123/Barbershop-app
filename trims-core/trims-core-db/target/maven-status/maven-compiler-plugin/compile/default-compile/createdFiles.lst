@@ -1,0 +1,6 @@
+com\barbershop\trims\core\db\sql\persistence\repository\TrimsRepositoryUser.class
+com\barbershop\trims\core\db\sql\persistence\repository\TrimsRepositoryService.class
+com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBUser.class
+com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBAppointment.class
+com\barbershop\trims\core\db\sql\persistence\repository\TrimsRepositoryAppointment.class
+com\barbershop\trims\core\db\sql\persistence\domain\TrimsDBService.class
