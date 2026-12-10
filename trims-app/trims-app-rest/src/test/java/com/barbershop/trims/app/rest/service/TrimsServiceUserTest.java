@@ -3,8 +3,13 @@ package com.barbershop.trims.app.rest.service;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -12,6 +17,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.barbershop.trims.app.core.dto.TrimsDTOUser;
 import com.barbershop.trims.app.core.mapper.TrimsEntityMapperI;
@@ -22,7 +29,9 @@ import com.barbershop.trims.core.db.sql.persistence.repository.TrimsRepositoryUs
 public class TrimsServiceUserTest {
     
     private TrimsDBUser trimsDBUser;
+    private TrimsDBUser trimsDBUser2;
     private TrimsDTOUser trimsDTOUser;
+    private TrimsDTOUser trimsDTOUser2;
     
     @BeforeEach
     void setUp() {
@@ -31,10 +40,20 @@ public class TrimsServiceUserTest {
         trimsDBUser.setName("John Doe");
         trimsDBUser.setEmail("john@example.com");
         
+        trimsDBUser2 = new TrimsDBUser();
+        trimsDBUser2.setId(2L);
+        trimsDBUser2.setName("Jane Doe");
+        trimsDBUser2.setEmail("jane@example.com");
+        
         trimsDTOUser = new TrimsDTOUser();
         trimsDTOUser.setId(1L);
         trimsDTOUser.setName("John Doe");
         trimsDTOUser.setEmail("john@example.com");
+        
+        trimsDTOUser2 = new TrimsDTOUser();
+        trimsDTOUser2.setId(2L);
+        trimsDTOUser2.setName("Jane Doe");
+        trimsDTOUser2.setEmail("jane@example.com");
     }
     
     // without the @Mock annotation, Mockito wouldn't have a repository instance to inject and, since the service constructor requires both dependencies, 
@@ -55,9 +74,66 @@ public class TrimsServiceUserTest {
         when(trimsEntityMapperUser.toDto(trimsDBUser)).thenReturn(trimsDTOUser);
         
         // Act
-        TrimsDTOUser result = trimsServiceUser.getTrimsUser(1L);
+        TrimsDTOUser user = trimsServiceUser.getTrimsUser(1L);
         
         // Assert
-        assertEquals(trimsDTOUser, result);
+        assertEquals(trimsDTOUser, user);
+        
+        verify(trimsRepositoryUser).findById(1L);
+    }
+    
+    @Test
+    void shouldThrowNotFoundWhenUserDoesNotExist(){
+        // Arrange
+        when(trimsRepositoryUser.findById(1L)).thenReturn(Optional.empty());
+        
+        // Assert
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+            // Act
+           trimsServiceUser.getTrimsUser(1L);
+        });
+        
+        assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
+        
+        verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
+    }
+    
+    // THIS WOULD BE THE TEST:
+    /* @Test
+    void shouldReturnAllUsers(){
+        // Arrange
+        when(trimsRepositoryUser.findAll()).thenReturn(List.of(trimsDBUser, trimsDBUser2));
+        when(trimsEntityMapperUser.toDto(List.of(trimsDBUser, trimsDBUser2))).thenReturn(List.of(trimsDTOUser, trimsDTOUser2));
+    
+        // Act
+        List<TrimsDTOUser> users = trimsServiceUser.getAllTrimsUsers();
+        
+        // Assert
+        assertEquals(List.of(trimsDTOUser, trimsDTOUser2), users);
+        
+    } */
+   
+    // IF THE SERVICE METHOD WAS:
+    /* @Override
+    @Transactional(readOnly = true)
+    public List<TrimsDTOUser> getAllTrimsUsers() {
+        return trimsEntityMapperUser.toDto(trimsRepositoryUser.findAll());
+    } */
+    
+    @Test
+    void shouldReturnAllUsers(){
+        // Arrange
+        when(trimsRepositoryUser.findAll()).thenReturn(List.of(trimsDBUser, trimsDBUser2));
+        when(trimsEntityMapperUser.toDto(trimsDBUser)).thenReturn(trimsDTOUser);
+        when(trimsEntityMapperUser.toDto(trimsDBUser2)).thenReturn(trimsDTOUser2);
+    
+        // Act
+        List<TrimsDTOUser> users = trimsServiceUser.getAllTrimsUsers();
+        
+        // Assert
+        assertEquals(List.of(trimsDTOUser, trimsDTOUser2), users);
+        
+        verify(trimsRepositoryUser).findAll();
+        
     }
 }
