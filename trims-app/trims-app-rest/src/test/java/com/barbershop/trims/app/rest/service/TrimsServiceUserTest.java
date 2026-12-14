@@ -93,6 +93,7 @@ public class TrimsServiceUserTest {
            trimsServiceUser.getTrimsUser(1L);
         });
         
+        // Assert
         assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
         
         verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
@@ -135,5 +136,86 @@ public class TrimsServiceUserTest {
         
         verify(trimsRepositoryUser).findAll();
         
+    }
+    
+    @Test
+    void shouldSaveUser(){
+        // Arrange
+        when(trimsRepositoryUser.existsByEmail("john@example.com")).thenReturn(false);
+        when(trimsEntityMapperUser.toEntity(trimsDTOUser)).thenReturn(trimsDBUser);
+        when(trimsRepositoryUser.save(trimsDBUser)).thenReturn(trimsDBUser);
+        when(trimsEntityMapperUser.toDto(trimsDBUser)).thenReturn(trimsDTOUser);
+        
+        // Act
+        TrimsDTOUser user = trimsServiceUser.saveTrimsUser(trimsDTOUser);
+        
+        // Assert
+        assertEquals(trimsDTOUser, user);
+        
+        verify(trimsRepositoryUser).existsByEmail("john@example.com");
+        verify(trimsEntityMapperUser).toDto(trimsDBUser);
+        verify(trimsRepositoryUser).save(trimsDBUser);
+        verify(trimsEntityMapperUser).toEntity(trimsDTOUser);
+    }
+    
+    @Test
+    void shouldThrowBadRequestWhenEmailIsMissing(){
+        // Arrange
+        trimsDTOUser.setEmail(null);
+        
+        // Assert
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+            // Act
+           trimsServiceUser.saveTrimsUser(trimsDTOUser);
+        });
+        
+        // Assert
+        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+        
+        verify(trimsRepositoryUser, never()).existsByEmail(any(String.class));
+        verify(trimsEntityMapperUser, never()).toEntity(any(TrimsDTOUser.class));
+        verify(trimsRepositoryUser, never()).save(any(TrimsDBUser.class));
+        verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
+        
+    }
+    
+    @Test
+    void shouldThrowBadRequestWhenEmailIsBlank(){
+        // Arrange
+        trimsDTOUser.setEmail("   ");
+        
+        // Assert
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+            // Act
+           trimsServiceUser.saveTrimsUser(trimsDTOUser);
+        });
+        
+        // Assert
+        assertEquals(HttpStatus.BAD_REQUEST, e.getStatusCode());
+        
+        verify(trimsRepositoryUser, never()).existsByEmail(any(String.class));
+        verify(trimsEntityMapperUser, never()).toEntity(any(TrimsDTOUser.class));
+        verify(trimsRepositoryUser, never()).save(any(TrimsDBUser.class));
+        verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
+        
+    }
+    
+    @Test
+    void shouldThrowConflictWhenEmailAlreadyExists(){
+        // Arrange
+        when(trimsRepositoryUser.existsByEmail("john@example.com")).thenReturn(true);
+        
+        // Assert
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+           // Act
+           trimsServiceUser.saveTrimsUser(trimsDTOUser); 
+        });
+        
+        assertEquals(HttpStatus.CONFLICT, e.getStatusCode());
+        
+        verify(trimsRepositoryUser).existsByEmail("john@example.com");
+        verify(trimsEntityMapperUser, never()).toEntity(any(TrimsDTOUser.class));
+        verify(trimsRepositoryUser, never()).save(any(TrimsDBUser.class));
+        verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
     }
 }
