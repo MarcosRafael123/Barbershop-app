@@ -32,6 +32,9 @@ public class TrimsServiceUserTest {
     private TrimsDBUser trimsDBUser2;
     private TrimsDTOUser trimsDTOUser;
     private TrimsDTOUser trimsDTOUser2;
+    private TrimsDBUser trimsDBUser3;
+    private TrimsDTOUser trimsDTOUser3;
+    private TrimsDTOUser trimsDTOUser4;
     
     @BeforeEach
     void setUp() {
@@ -45,6 +48,11 @@ public class TrimsServiceUserTest {
         trimsDBUser2.setName("Jane Doe");
         trimsDBUser2.setEmail("jane@example.com");
         
+        trimsDBUser3 = new TrimsDBUser();
+        trimsDBUser3.setId(3L);
+        trimsDBUser3.setName("Joe Doe");
+        trimsDBUser3.setEmail("joe@example.com");
+        
         trimsDTOUser = new TrimsDTOUser();
         trimsDTOUser.setId(1L);
         trimsDTOUser.setName("John Doe");
@@ -54,6 +62,16 @@ public class TrimsServiceUserTest {
         trimsDTOUser2.setId(2L);
         trimsDTOUser2.setName("Jane Doe");
         trimsDTOUser2.setEmail("jane@example.com");
+        
+        trimsDTOUser3 = new TrimsDTOUser();
+        trimsDTOUser3.setId(3L);
+        trimsDTOUser3.setName("Joe Doe");
+        trimsDTOUser3.setEmail("Joe@example.com");
+        
+        trimsDTOUser4 = new TrimsDTOUser();
+        trimsDTOUser4.setId(3L);
+        trimsDTOUser4.setName("Joe Doe");
+        trimsDTOUser4.setEmail("joe@example.com");
     }
     
     // without the @Mock annotation, Mockito wouldn't have a repository instance to inject and, since the service constructor requires both dependencies, 
@@ -90,7 +108,7 @@ public class TrimsServiceUserTest {
         // Assert
         ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
             // Act
-           trimsServiceUser.getTrimsUser(1L);
+            trimsServiceUser.getTrimsUser(1L);
         });
         
         // Assert
@@ -166,7 +184,7 @@ public class TrimsServiceUserTest {
         // Assert
         ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
             // Act
-           trimsServiceUser.saveTrimsUser(trimsDTOUser);
+            trimsServiceUser.saveTrimsUser(trimsDTOUser);
         });
         
         // Assert
@@ -187,7 +205,7 @@ public class TrimsServiceUserTest {
         // Assert
         ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
             // Act
-           trimsServiceUser.saveTrimsUser(trimsDTOUser);
+            trimsServiceUser.saveTrimsUser(trimsDTOUser);
         });
         
         // Assert
@@ -207,8 +225,8 @@ public class TrimsServiceUserTest {
         
         // Assert
         ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
-           // Act
-           trimsServiceUser.saveTrimsUser(trimsDTOUser); 
+            // Act
+            trimsServiceUser.saveTrimsUser(trimsDTOUser); 
         });
         
         assertEquals(HttpStatus.CONFLICT, e.getStatusCode());
@@ -217,5 +235,116 @@ public class TrimsServiceUserTest {
         verify(trimsEntityMapperUser, never()).toEntity(any(TrimsDTOUser.class));
         verify(trimsRepositoryUser, never()).save(any(TrimsDBUser.class));
         verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
+    }
+    
+    @Test
+    void shouldUpdateUser(){
+        // Arrange
+        when(trimsRepositoryUser.findById(3L)).thenReturn(Optional.of(trimsDBUser3));
+        when(trimsRepositoryUser.existsByEmailAndIdNot("Joe@example.com", 3L)).thenReturn(false);
+        when(trimsEntityMapperUser.patchEntity(trimsDBUser3, trimsDTOUser3)).thenReturn(trimsDBUser3);
+        when(trimsRepositoryUser.save(trimsDBUser3)).thenReturn(trimsDBUser3);
+        when(trimsEntityMapperUser.toDto(trimsDBUser3)).thenReturn(trimsDTOUser3);
+        
+        // Act
+        TrimsDTOUser user = trimsServiceUser.updateTrimsUser(trimsDBUser3.getId(), trimsDTOUser3);
+        
+        // Assert
+        assertEquals(trimsDTOUser3, user);
+        
+        verify(trimsRepositoryUser).findById(3L);
+        verify(trimsRepositoryUser).existsByEmailAndIdNot("Joe@example.com", 3L);
+        verify(trimsEntityMapperUser).patchEntity(trimsDBUser3, trimsDTOUser3);
+        verify(trimsRepositoryUser).save(trimsDBUser3);
+        verify(trimsEntityMapperUser).toDto(trimsDBUser3);
+    }
+    
+    @Test
+    void shouldThrowNotFoundWhenUpdatingNonexistentUser(){
+        // Arrange
+        when(trimsRepositoryUser.findById(3L)).thenReturn(Optional.empty());
+        
+        // Assert
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+            // Act
+            trimsServiceUser.updateTrimsUser(3L, trimsDTOUser3);
+        });
+        
+        // Assert
+        assertEquals(HttpStatus.NOT_FOUND, e.getStatusCode());
+        
+        verify(trimsRepositoryUser).findById(3L);
+        verify(trimsRepositoryUser, never()).existsByEmailAndIdNot(any(String.class), any(Long.class));
+        verify(trimsEntityMapperUser, never()).patchEntity(any(TrimsDBUser.class), any(TrimsDTOUser.class));
+        verify(trimsRepositoryUser, never()).save(any(TrimsDBUser.class));
+        verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
+    }
+    
+    @Test
+    void shouldThrowConflictWhenUpdatingUserWithExistingEmail(){
+        // Arrange
+        when(trimsRepositoryUser.findById(3L)).thenReturn(Optional.of(trimsDBUser3));
+        when(trimsRepositoryUser.existsByEmailAndIdNot("Joe@example.com", 3L)).thenReturn(true);
+        
+        // Assert
+        ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+            // Act
+            trimsServiceUser.updateTrimsUser(3L, trimsDTOUser3);
+        });
+        
+        // Assert
+        assertEquals(HttpStatus.CONFLICT, e.getStatusCode());
+        
+        verify(trimsRepositoryUser).findById(3L);
+        verify(trimsRepositoryUser).existsByEmailAndIdNot("Joe@example.com", 3L);
+        verify(trimsEntityMapperUser, never()).patchEntity(any(TrimsDBUser.class), any(TrimsDTOUser.class));
+        verify(trimsRepositoryUser, never()).save(any(TrimsDBUser.class));
+        verify(trimsEntityMapperUser, never()).toDto(any(TrimsDBUser.class));
+    }
+    
+    @Test
+    void shouldUpdateUserWithoutChangingEmailWhenEmailIsNull(){
+        // Arrange
+        when(trimsRepositoryUser.findById(3L)).thenReturn(Optional.of(trimsDBUser3));
+        trimsDTOUser3.setEmail(null);
+        when(trimsEntityMapperUser.patchEntity(trimsDBUser3, trimsDTOUser3)).thenReturn(trimsDBUser3);
+        when(trimsRepositoryUser.save(trimsDBUser3)).thenReturn(trimsDBUser3);
+        // need to return a different DTO with the unchanged email as we're dealing with the mock of the patchEntity mapper, the actual mapper implementation won't execute, 
+        // so Mockito won't automatically preserve the email
+        when(trimsEntityMapperUser.toDto(trimsDBUser3)).thenReturn(trimsDTOUser4);
+        
+        // Act
+        TrimsDTOUser user = trimsServiceUser.updateTrimsUser(trimsDBUser3.getId(), trimsDTOUser3);
+        
+        // Assert (compare the emails and not the DTOs, like in previous examples, because the DTO equals() compares ids. so, the DTOs being equal doesn't mean the emails are)
+        assertEquals("joe@example.com", user.getEmail());
+        
+        verify(trimsRepositoryUser).findById(3L);
+        verify(trimsRepositoryUser, never()).existsByEmailAndIdNot(any(String.class), any(Long.class));
+        verify(trimsEntityMapperUser).patchEntity(trimsDBUser3, trimsDTOUser3);
+        verify(trimsRepositoryUser).save(trimsDBUser3);
+        verify(trimsEntityMapperUser).toDto(trimsDBUser3);
+    }
+    
+    @Test
+    void shouldUpdateUserWithoutChangingEmailWhenEmailIsUnchanged(){
+        // Arrange
+        when(trimsRepositoryUser.findById(3L)).thenReturn(Optional.of(trimsDBUser3));
+        trimsDTOUser3.setEmail("joe@example.com");
+        when(trimsEntityMapperUser.patchEntity(trimsDBUser3, trimsDTOUser3)).thenReturn(trimsDBUser3);
+        when(trimsRepositoryUser.save(trimsDBUser3)).thenReturn(trimsDBUser3);
+        when(trimsEntityMapperUser.toDto(trimsDBUser3)).thenReturn(trimsDTOUser3);
+        
+        // Act
+        TrimsDTOUser user = trimsServiceUser.updateTrimsUser(trimsDBUser3.getId(), trimsDTOUser3);
+        
+        // Assert (compare the emails and not the DTOs, like in previous examples, because the DTO equals() compares ids. so, the DTOs being equal doesn't mean the emails are)
+        assertEquals("joe@example.com", user.getEmail());
+        
+        verify(trimsRepositoryUser).findById(3L);
+        verify(trimsRepositoryUser, never()).existsByEmailAndIdNot(any(String.class), any(Long.class));
+        verify(trimsEntityMapperUser).patchEntity(trimsDBUser3, trimsDTOUser3);
+        verify(trimsRepositoryUser).save(trimsDBUser3);
+        verify(trimsEntityMapperUser).toDto(trimsDBUser3);
     }
 }
