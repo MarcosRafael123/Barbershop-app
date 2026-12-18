@@ -20,4 +20,23 @@ public class TrimsDTOService {
     private String description;
     
     private BigDecimal price;
+    
+    @Override
+    public boolean equals(Object obj){
+        if (this == obj){
+            return true;
+        }
+        if (obj == null || this.getClass() != obj.getClass()){
+            return false;
+        }
+        
+        TrimsDTOService service = (TrimsDTOService) obj;
+        return id != null && service.id != null && id.equals(service.id);
+        
+    }
+    
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }

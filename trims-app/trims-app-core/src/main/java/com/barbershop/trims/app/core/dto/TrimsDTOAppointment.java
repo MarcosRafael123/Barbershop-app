@@ -22,4 +22,23 @@ public class TrimsDTOAppointment {
     
     private TrimsDTOService serviceDTO;
     private Long serviceId;
+    
+    @Override
+    public boolean equals(Object obj){
+        if (this == obj){
+            return true;
+        }
+        if (obj == null || this.getClass() != obj.getClass()){
+            return false;
+        }
+        
+        TrimsDTOAppointment appointment = (TrimsDTOAppointment) obj;
+        return id != null && appointment.id != null && id.equals(appointment.id);
+        
+    }
+    
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }

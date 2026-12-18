@@ -16,4 +16,23 @@ public class TrimsDTOUser {
     private String name;
     
     private String email;
+    
+    @Override
+    public boolean equals(Object obj){
+        if (this == obj){
+            return true;
+        }
+        if (obj == null || this.getClass() != obj.getClass()){
+            return false;
+        }
+        
+        TrimsDTOUser user = (TrimsDTOUser) obj;
+        return id != null && user.id != null && id.equals(user.id);
+        
+    }
+    
+    @Override
+    public int hashCode(){
+        return getClass().hashCode();
+    }
 }
